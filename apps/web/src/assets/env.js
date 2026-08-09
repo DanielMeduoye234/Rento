@@ -1,0 +1,1 @@
+window.RENTO_RUNTIME_CONFIG = {"AI_API_URL":""};

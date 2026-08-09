@@ -1,0 +1,1 @@
+-r apps/ai-service/requirements.txt

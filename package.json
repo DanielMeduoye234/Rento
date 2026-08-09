@@ -1,0 +1,28 @@
+{
+  "name": "rento-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RENTO — Luxury Architectural Estates & 3D Interactive House Tour Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare:web-config": "node scripts/write-web-runtime-config.mjs",
+    "dev:web": "npm run prepare:web-config && npm run start --prefix apps/web",
+    "dev:ai": "cd apps/ai-service && python -m uvicorn app.main:app --reload --port 8000",
+    "dev:convex": "npx convex dev",
+    "build:web": "npm run prepare:web-config && npm run build --prefix apps/web",
+    "build:shared": "npm run build --prefix packages/shared",
+    "build": "npm run build:shared && npm run build:web",
+    "test:web": "npm run test --prefix apps/web",
+    "test:ai": "cd apps/ai-service && python -m pytest tests",
+    "test:e2e": "npx playwright test --config e2e/playwright.config.ts",
+    "test": "npm run test:web && npm run test:ai",
+    "seed": "npx convex run seed:seedAll"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.6.3"
+  }
+}

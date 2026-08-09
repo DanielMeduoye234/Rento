@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-night: #050505;
+  --color-charcoal: #111111;
+  --color-copper: #c7763e;
+  --color-porcelain: #ffffff;
+  --font-display: 'Archivo', Arial, sans-serif;
+  --font-sans: 'Manrope', Arial, sans-serif;
+  --ease-room: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { background: var(--color-night); }
+
+::view-transition-old(root) {
+  animation: route-leave 180ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: route-enter 440ms var(--ease-room) both;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  overflow-x: hidden;
+  background: var(--color-night);
+  color: var(--color-porcelain);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, .font-display { font-family: var(--font-display); text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.app-page-frame > * {
+  display: block;
+  min-width: 0;
+}
+
+@keyframes route-leave {
+  to { opacity: 0; transform: translateY(-0.35rem); }
+}
+
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes menu-enter {
+  from { opacity: 0; transform: translateY(-0.35rem) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.motion-menu-enter { animation: menu-enter 180ms var(--ease-room) both; }
+
+.hero-kicker {
+  max-width: 32rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+
+.hero-stage__photo,
+.tour-shell__photo {
+  transform: scale(1.025);
+  transition: opacity 400ms var(--ease-room), transform 1.2s var(--ease-room);
+}
+
+.hero-stage__vignette {
+  background:
+    linear-gradient(90deg, rgba(5, 5, 5, 0.86) 0%, rgba(5, 5, 5, 0.33) 54%, rgba(5, 5, 5, 0.42) 100%),
+    linear-gradient(0deg, rgba(5, 5, 5, 0.9) 0%, transparent 42%);
+}
+
+.hero-stage__canvas canvas,
+.tour-shell__canvas canvas { display: block; }
+
+.room-journey,
+.tour-control {
+  border-radius: 10px;
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+.arrival-step {
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.arrival-step:hover { background: rgba(255, 255, 255, 0.1); color: white; }
+.arrival-step--active { border-color: #d99a6e; background: #c7763e; color: #080808; }
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 700;
+  transition: background-color 220ms var(--ease-room), color 220ms var(--ease-room), transform 220ms var(--ease-room);
+}
+
+.btn-primary { border: 0; background: white; color: #050505; }
+.btn-primary:hover { background: #e7e7e7; transform: translateY(-1px); }
+.btn-secondary { border: 1px solid rgba(255,255,255,.3); background: rgba(5,5,5,.55); color: white; }
+.btn-secondary:hover { background: white; color: #050505; }
+.btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.room-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem);
+}
+
+.room-gallery__item { grid-column: span 4; }
+.room-gallery__item--wide { grid-column: span 6; }
+.room-gallery__item > div:first-child { aspect-ratio: 4 / 3; }
+.room-gallery__item--wide > div:first-child { aspect-ratio: 16 / 10; }
+
+.tour-shell__shade {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.58) 0%, transparent 24%, transparent 55%, rgba(0,0,0,.72) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.26), transparent 44%, rgba(0,0,0,.12));
+}
+
+.tour-control { border: 1px solid rgba(255,255,255,.2); background: rgba(8,8,8,.9); }
+.tour-location { text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+
+.tour-room-rail { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.32) transparent; }
+.tour-room-tab { color: rgba(255,255,255,.64); transition: background-color 180ms ease, color 180ms ease; }
+.tour-room-tab:hover { background: rgba(255,255,255,.08); color: white; }
+.tour-room-tab--active { background: var(--color-copper); color: #080808; }
+.tour-arrow { min-width: 52px; color: white; transition: background-color 180ms ease; }
+.tour-arrow:hover:not(:disabled) { background: white; color: black; }
+.tour-arrow:disabled { color: rgba(255,255,255,.24); cursor: not-allowed; }
+
+.glass-panel { background: rgba(10, 10, 10, 0.88); backdrop-filter: blur(10px); }
+.glass-card { background: #111111; transition: transform 220ms var(--ease-room); }
+.glass-card:hover { transform: translateY(-2px); }
+.glass-input { border: 1px solid rgba(255,255,255,.22); border-radius: 10px; background: #0b0b0b; color: white; }
+.glass-input:focus { outline: 2px solid white; outline-offset: 2px; }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #080808; }
+::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(255,255,255,.3); }
+
+@media (max-width: 1024px) {
+  .room-gallery__item, .room-gallery__item--wide { grid-column: span 6; }
+}
+
+@media (max-width: 640px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .app-page-frame { overflow-x: clip; }
+  .hero-stage { min-height: 860px; }
+  .hero-stage__vignette {
+    background: linear-gradient(180deg, rgba(5,5,5,.75) 0%, rgba(5,5,5,.22) 43%, rgba(5,5,5,.92) 72%, #050505 100%);
+  }
+  .room-gallery__grid { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+  .room-gallery__item, .room-gallery__item--wide { min-width: min(84vw, 340px); scroll-snap-align: start; }
+  .room-gallery__item > div:first-child, .room-gallery__item--wide > div:first-child { aspect-ratio: 4 / 3; }
+  .tour-shell { min-height: 760px; }
+  .tour-shell__shade { background: linear-gradient(180deg, rgba(0,0,0,.65) 0%, transparent 35%, rgba(0,0,0,.75) 100%); }
+}
+
+@media (max-width: 1023px) {
+  .tour-shell { min-height: 720px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-stage__photo, .tour-shell__photo { transform: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .motion-menu-enter { animation: none; }
+}

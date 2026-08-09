@@ -1,0 +1,21 @@
+{
+  "name": "RENTO 3D Pod Rentals",
+  "short_name": "RENTO",
+  "theme_color": "#06080C",
+  "background_color": "#06080C",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
