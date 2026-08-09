@@ -1,6 +1,22 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('RENTO property and room tour flow', () => {
+  test('opens and closes the mobile navigation drawer', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile-chrome', 'Mobile-only navigation check.');
+
+    await page.goto('/');
+    const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+
+    const navigation = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(navigation.getByRole('link', { name: 'Explore homes' })).toBeVisible();
+    await expect(navigation.getByRole('button', { name: 'customer' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(navigation).toBeHidden();
+  });
+
   test('moves through the four-step hero journey and opens the full tour', async ({ page }) => {
     await page.goto('/');
 

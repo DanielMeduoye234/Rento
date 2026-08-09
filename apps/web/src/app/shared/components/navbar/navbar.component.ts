@@ -1,13 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { LucideAngularModule, Menu, X } from 'lucide-angular';
 import { ConvexService } from '../../../core/services/convex-mock.service';
 import { UserRole } from '@rento/shared';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, LucideAngularModule],
   template: `
     <header class="sticky top-0 z-50 glass-panel border-b border-white/10 px-4 lg:px-8 py-3.5 transition-all">
       <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -38,9 +39,18 @@ import { UserRole } from '@rento/shared';
           <a routerLink="/how-it-works" routerLinkActive="bg-white/15 text-aurora-400" class="px-4 py-1.5 rounded-full text-white/80 hover:text-white transition-colors">How It Works</a>
         </nav>
 
+        <button
+          type="button"
+          class="md:hidden grid h-11 w-11 place-items-center rounded-[10px] border border-white/20 bg-[#111] text-white transition-colors hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="mobile-navigation"
+          [attr.aria-label]="mobileMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+          (click)="mobileMenuOpen.set(!mobileMenuOpen())">
+          <lucide-icon [img]="mobileMenuOpen() ? closeIcon : menuIcon" [size]="20" aria-hidden="true"></lucide-icon>
+        </button>
+
         <!-- Right Controls & Role Switcher -->
-        <div class="flex items-center gap-3">
-          <a routerLink="/explore" class="md:hidden min-h-11 inline-flex items-center text-sm font-semibold text-white/80">Explore</a>
+        <div class="hidden md:flex items-center gap-3">
           
           <!-- Role Selector Dropdown -->
           <div class="relative">
@@ -106,6 +116,41 @@ import { UserRole } from '@rento/shared';
         </div>
 
       </div>
+
+      @if (mobileMenuOpen()) {
+        <nav id="mobile-navigation" aria-label="Mobile navigation" class="absolute inset-x-0 top-full border-b border-white/10 bg-[#0b0b0b] px-4 py-4 shadow-[0_8px_8px_rgba(0,0,0,0.28)] motion-menu-enter md:hidden">
+          <div class="mx-auto grid max-w-7xl gap-1">
+            <a routerLink="/explore" routerLinkActive="bg-white text-black" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Explore homes</a>
+            <a routerLink="/experiences" routerLinkActive="bg-white text-black" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Experiences</a>
+            <a routerLink="/concierge" routerLinkActive="bg-white text-black" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">AI Concierge</a>
+            <a routerLink="/how-it-works" routerLinkActive="bg-white text-black" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">How it works</a>
+
+            <div class="my-2 border-t border-white/10"></div>
+
+            @if (convex.currentRole() === 'customer') {
+              <a routerLink="/account/overview" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Account</a>
+            } @else if (convex.currentRole() === 'partner') {
+              <a routerLink="/partner/overview" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Partner portal</a>
+            } @else if (convex.currentRole() === 'admin') {
+              <a routerLink="/admin/overview" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Admin panel</a>
+            } @else {
+              <a routerLink="/auth/sign-in" (click)="closeMobileMenu()" class="min-h-11 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10">Sign in</a>
+            }
+
+            <div class="grid grid-cols-2 gap-2 pt-2" role="group" aria-label="Demo role">
+              @for (role of roles; track role) {
+                <button type="button" (click)="setMobileRole(role)" class="min-h-11 rounded-[8px] border border-white/15 px-3 py-2 text-left text-xs font-semibold capitalize transition-colors hover:bg-white/10" [ngClass]="convex.currentRole() === role ? 'border-copper-400 bg-white text-black' : 'text-white/75'">
+                  {{ role }}
+                </button>
+              }
+            </div>
+
+            @if (convex.isAuthenticated()) {
+              <button type="button" (click)="convex.signOut(); closeMobileMenu()" class="mt-2 min-h-11 rounded-[8px] px-3 py-2 text-left text-sm font-semibold text-rose-300 hover:bg-rose-500/10">Sign out</button>
+            }
+          </div>
+        </nav>
+      }
     </header>
   `
 })
@@ -113,4 +158,17 @@ export class NavbarComponent {
   public convex = inject(ConvexService);
   public roles: UserRole[] = ['guest', 'customer', 'partner', 'admin'];
   public roleMenuOpen = signal(false);
+  public mobileMenuOpen = signal(false);
+  public menuIcon = Menu;
+  public closeIcon = X;
+
+  @HostListener('document:keydown.escape')
+  public closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
+
+  public setMobileRole(role: UserRole): void {
+    this.convex.setRole(role);
+    this.closeMobileMenu();
+  }
 }
